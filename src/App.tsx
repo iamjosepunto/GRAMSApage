@@ -271,12 +271,14 @@ function PieApuntarse({ alPulsar }: { alPulsar: () => void }) {
 const TIRADOR_MINIMO = 104
 
 function Desplazable({ children, pie }: { children: ReactNode; pie?: ReactNode }) {
+  const { t } = useTranslation()
   const zona = useRef<HTMLDivElement>(null)
   const carril = useRef<HTMLDivElement>(null)
+  const hueco = useRef<HTMLDivElement>(null)
   // Distancia entre el dedo y el borde superior del tirador mientras se arrastra
   const agarre = useRef<number | null>(null)
   const hace = useRef(false)
-  const [barra, setBarra] = useState({ alto: 0, arriba: 0, hace: false })
+  const [barra, setBarra] = useState({ alto: 0, arriba: 0, hace: false, subir: false })
 
   const medir = (alCambiarTamano: boolean) => {
     const z = zona.current
@@ -287,13 +289,16 @@ function Desplazable({ children, pie }: { children: ReactNode; pie?: ReactNode }
     // quedaria puesta en pantallas donde todo cabe
     if (alCambiarTamano) {
       c.style.display = 'none'
+      if (hueco.current) hueco.current.style.display = 'none'
       hace.current = z.scrollHeight - z.clientHeight > 1
       c.style.display = ''
+      if (hueco.current) hueco.current.style.display = ''
     }
     const largo = c.clientHeight
     const alto = Math.min(largo, Math.max(TIRADOR_MINIMO, (z.clientHeight / z.scrollHeight) * largo))
     const arriba = recorrido > 0 ? (z.scrollTop / recorrido) * (largo - alto) : 0
-    setBarra({ alto, arriba, hace: hace.current })
+    // La flecha de subir sale al bajar 400px, como en iamjosepunto.dev, o a mitad de camino en las paginas cortas
+    setBarra({ alto, arriba, hace: hace.current, subir: hace.current && z.scrollTop > Math.min(400, recorrido / 2) })
   }
 
   // El contenido crece al cargar las imagenes: se observa cada bloque, no solo la caja
@@ -332,13 +337,34 @@ function Desplazable({ children, pie }: { children: ReactNode; pie?: ReactNode }
       style={{ containerType: 'size' }}
     >
       <div className="flex min-h-0 flex-1">
-        <div
-          ref={zona}
-          onScroll={() => medir(false)}
-          tabIndex={0}
-          className="sin-barra scroll-pt-[26cqw] flex h-full min-w-0 flex-1 flex-col overflow-y-auto"
-        >
-          {children}
+        <div className="relative h-full min-w-0 flex-1">
+          <div
+            ref={zona}
+            onScroll={() => medir(false)}
+            tabIndex={0}
+            className="sin-barra scroll-pt-[26cqw] flex h-full w-full flex-col overflow-y-auto"
+          >
+            {children}
+            {/* Sitio para la flecha de subir: al llegar al final no tapa nada */}
+            {barra.hace && <div ref={hueco} aria-hidden="true" className="h-14 flex-none" />}
+          </div>
+          {barra.subir && (
+            <button
+              type="button"
+              aria-label={t('paneles.subir')}
+              onClick={() =>
+                zona.current?.scrollTo({
+                  top: 0,
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                })
+              }
+              className="absolute bottom-2 right-2 z-10 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[rgb(37_99_235/0.6)] text-white shadow-lg transition-colors duration-300 hover:bg-[#facc15] hover:text-[#020617]"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="h-8 w-8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" />
+              </svg>
+            </button>
+          )}
         </div>
         <div
           ref={carril}
