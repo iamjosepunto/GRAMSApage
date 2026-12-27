@@ -1,7 +1,24 @@
 {
   "meta": {
-    "title": "GRAMSA.page | Group of Single Friends from La Sagra (Toledo-Spain)",
-    "description": "A group of friends that hosts private events in Cabañas de la Sagra so that single people from anywhere in the world can meet. A private initiative."
+    "title": "GRAMSA.page | Group of Single Friends from La Sagra (Toledo-Spain)"
+  },
+  "descripciones": {
+    "home": "A group of friends that hosts private events in Cabañas de la Sagra so that single people from anywhere in the world can meet. A private initiative.",
+    "what-it-is": "GRAMSA.page is the group of single friends from La Sagra (Toledo, Spain). What it is, who it is for, and why it is a private initiative, not a company.",
+    "our-aim": "We want single people to meet others face to face and without rushing: we put on music, lay a long table and save you a seat.",
+    "events": "Free private events for singles in Cabañas de la Sagra (Toledo, Spain): next date, lunch and dinner sessions, the plan and how to join the list.",
+    "singles": "Our events are for heterosexual people without a partner who are over 18. We explain the reason, with the official figures for Spain.",
+    "capacity": "Each session has room for 20 people at most. We try to have as many men as women, although we cannot guarantee that balance.",
+    "winter-and-summer": "A function room with a fireplace and a heat pump for winter events, and an outdoor pool, artificial grass and sun loungers for summer ones.",
+    "food-and-drink": "Food and drink on tables and a large outdoor barbecue. Everyone attending helps bring it: what to bring and how much charcoal is needed.",
+    "music-and-activities": "Music and activities to get to know each other: introductions on stage, a dance floor, musical chairs, guess the song and film charades.",
+    "photos-and-videos": "Fifteen photos of our place in Cabañas de la Sagra (Toledo, Spain): the function room, barbecue, outdoor tables and pool, by day and by night.",
+    "location": "Our place is in Cabañas de la Sagra (Toledo, Spain), next to the A-42 motorway. An animated map takes you from Spain to La Sagra in three steps.",
+    "transport": "How to get to our place: the Madrid-Toledo bus runs every half hour and stops a 3-minute walk away. By car, there is a large car park opposite.",
+    "rules": "Event rules: respect above all, over-18s only and only people on the list. What is forbidden and what happens if the rules are broken.",
+    "team": "We are looking for cheerful people for our public relations team: to welcome those who arrive without knowing anyone and to create fun activities.",
+    "social-media": "The pages where we will also announce the GRAMSA.page events for singles very soon: Facebook Events, Eventbrite and several more.",
+    "contact": "Book your free place on Telegram at least one week in advance. Choose your session, lunch or dinner, and join the list for the event."
   },
   "hero": {
     "title": "GRAMSA.page",

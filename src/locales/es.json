@@ -1,7 +1,24 @@
 {
   "meta": {
-    "title": "GRAMSA.page | GRupo de AMigos solteros de la SAgra (Toledo-España)",
-    "description": "Grupo de amigos que organiza eventos privados en Cabañas de la Sagra para que personas solteras de cualquier parte del mundo se conozcan. Iniciativa particular."
+    "title": "GRAMSA.page | GRupo de AMigos solteros de la SAgra (Toledo-España)"
+  },
+  "descripciones": {
+    "home": "Grupo de amigos que organiza eventos privados en Cabañas de la Sagra para que personas solteras de cualquier parte del mundo se conozcan. Iniciativa particular.",
+    "what-it-is": "GRAMSA.page es el grupo de amigos solteros de La Sagra (Toledo). Qué es, para quién es y por qué es una iniciativa particular y no una empresa.",
+    "our-aim": "Queremos que personas solteras conozcan gente nueva cara a cara y sin prisas: ponemos música, preparamos una mesa larga y te guardamos un sitio.",
+    "events": "Eventos privados y gratuitos para solteros en Cabañas de la Sagra (Toledo): próxima fecha, turnos de comida y cena, el plan y cómo apuntarse.",
+    "singles": "Nuestros eventos son para personas heterosexuales sin pareja y mayores de 18 años. Te contamos el motivo, con los datos oficiales de España.",
+    "capacity": "En cada turno caben 20 personas como máximo. Intentamos que haya tantos hombres como mujeres, aunque esa paridad no la podemos garantizar.",
+    "winter-and-summer": "Un salón con chimenea y bomba de calor para los eventos de invierno, y piscina al aire libre, césped artificial y tumbonas para los de verano.",
+    "food-and-drink": "Comida y bebida en mesas y una barbacoa grande al aire libre. Lo aportamos entre todos los asistentes: qué traer y cuánto carbón hace falta.",
+    "music-and-activities": "Música y actividades para conocerse: presentaciones en el escenario, pista de baile, el juego de las sillas, adivina la canción y mímica.",
+    "photos-and-videos": "Quince fotos de nuestro local en Cabañas de la Sagra (Toledo): el salón, la barbacoa, las mesas al aire libre y la piscina, de día y de noche.",
+    "location": "Nuestro local está en Cabañas de la Sagra (Toledo), junto a la autovía A-42. Un mapa animado te lleva de España a La Sagra en tres pasos.",
+    "transport": "Cómo llegar al local: el autobús Madrid-Toledo pasa cada media hora y para a 3 minutos andando. En coche, tienes un gran aparcamiento enfrente.",
+    "rules": "Normas de los eventos: respeto ante todo, solo mayores de 18 años y solo personas de la lista. Qué está prohibido y qué pasa si no se cumplen.",
+    "team": "Buscamos personas alegres para nuestro equipo de relaciones públicas: recibir a quien llega sin conocer a nadie y crear actividades divertidas.",
+    "social-media": "Las páginas en las que muy pronto anunciaremos también los eventos para solteros de GRAMSA.page: Facebook Events, Eventbrite y otras más.",
+    "contact": "Reserva tu plaza gratuita por Telegram con al menos una semana de antelación. Elige turno, comida o cena, y apúntate a la lista del evento."
   },
   "hero": {
     "title": "GRAMSA.page",

@@ -1,10 +1,11 @@
 ﻿// UBICACION: vite.config.ts
-import { defineConfig } from 'vite'
+import { build, defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 // Dominio propio del sitio, para URLs, canonicals y sitemap
 const DOMINIO = 'https://gramsa.page'
@@ -32,7 +33,8 @@ function subsDe(indice: number): TablaIdiomas | null {
 function leerDiccionario(idioma: Idioma) {
   const crudo = readFileSync(join(RAIZ, 'src', 'locales', `${idioma}.json`), 'utf8')
   return JSON.parse(crudo) as {
-    meta: { title: string; description: string }
+    meta: { title: string }
+    descripciones: Record<string, string>
     hero: { title: string }
     secciones: Record<string, string>
     subs: Record<string, string>
@@ -69,7 +71,11 @@ function paginaDe(plantilla: string, idioma: Idioma, indice: number, sub: number
   const nombre =
     sub === null || !tabla ? dic.secciones[`v${indice}`] : dic.subs[tabla.en[sub]]
   const titulo = `${nombre} | ${dic.hero.title}`
-  const descripcion = dic.meta.description
+  // Cada pagina tiene su propia descripcion, con el slug ingles por clave, igual que en
+  // App.tsx. Si a una pagina nueva le falta, se para la compilacion
+  const clave = sub === null || !tabla ? SLUGS.en[indice] : tabla.en[sub]
+  const descripcion = dic.descripciones[clave]
+  if (!descripcion) throw new Error(`gramsa-prerender: falta descripciones.${clave} en ${idioma}.json`)
 
   let html = plantilla
   html = html.replace(/<html lang="[^"]*"/i, `<html lang="${idioma}"`)
@@ -112,16 +118,50 @@ function sitemapDe() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }
 
+type Pintar = (ruta: { idioma: Idioma; indice: number; sub: number | null }) => Promise<string>
+
+// Compila src/servidor.tsx para Node y devuelve la funcion que convierte una pagina
+// en su HTML. Va aparte de la web: se compila en node_modules y se borra al acabar
+async function prepararPintor(): Promise<{ pintar: Pintar; limpiar: () => void }> {
+  const carpeta = join(RAIZ, 'node_modules', '.gramsa-servidor')
+  await build({
+    configFile: false,
+    root: RAIZ,
+    logLevel: 'warn',
+    plugins: [react()],
+    build: {
+      ssr: join(RAIZ, 'src', 'servidor.tsx'),
+      outDir: carpeta,
+      emptyOutDir: true,
+      copyPublicDir: false,
+      rollupOptions: { output: { entryFileNames: 'servidor.mjs' } }
+    }
+  })
+  const modulo = (await import(pathToFileURL(join(carpeta, 'servidor.mjs')).href)) as { pintar: Pintar }
+  return { pintar: modulo.pintar, limpiar: () => rmSync(carpeta, { recursive: true, force: true }) }
+}
+
+// Mete el contenido en #root. Si la plantilla cambia y no lo encuentra, se para la
+// compilacion: es mejor no publicar que publicar paginas vacias
+function conContenido(html: string, contenido: string) {
+  const hueco = '<div id="root"></div>'
+  if (!html.includes(hueco)) throw new Error('gramsa-prerender: falta el #root vacio en index.html')
+  if (!contenido.includes('<a ')) throw new Error('gramsa-prerender: una pagina ha salido sin contenido')
+  // La marca data-escrito es la que esconde index.html hasta que arranca la web
+  return html.replace(hueco, () => `<div id="root">${contenido.replace('<div ', '<div data-escrito ')}</div>`)
+}
+
 // Genera una carpeta por ruta, cada una con su index.html propio. Asi GitHub
 // Pages responde 200 con el titulo correcto sin redirigir a nada
 function prerenderizar(): Plugin {
   return {
     name: 'gramsa-prerender',
     apply: 'build',
-    closeBundle() {
+    async closeBundle() {
       const salida = join(RAIZ, 'dist')
       const raiz = join(salida, 'index.html')
       const plantilla = readFileSync(raiz, 'utf8')
+      const { pintar, limpiar } = await prepararPintor()
       let generadas = 0
 
       for (const r of todasLasRutas()) {
@@ -129,24 +169,27 @@ function prerenderizar(): Plugin {
         mkdirSync(carpeta, { recursive: true })
         writeFileSync(
           join(carpeta, 'index.html'),
-          paginaDe(plantilla, r.idioma, r.indice, r.sub),
+          conContenido(paginaDe(plantilla, r.idioma, r.indice, r.sub), await pintar(r)),
           'utf8'
         )
         generadas++
       }
 
       // La raiz apunta a la primera seccion en espanol para no duplicar contenido
+      const portada = plantilla.replace(
+        /<link\s+rel="canonical"[\s\S]*?\/?>/i,
+        `<link rel="canonical" href="${DOMINIO}${caminoDe('es', 0, null)}" />`
+      )
       writeFileSync(
         raiz,
-        plantilla.replace(
-          /<link\s+rel="canonical"[\s\S]*?\/?>/i,
-          `<link rel="canonical" href="${DOMINIO}/es/${SLUGS.es[0]}/" />`
-        ),
+        conContenido(portada, await pintar({ idioma: 'es', indice: 0, sub: null })),
         'utf8'
       )
+      limpiar()
 
-      // Red de seguridad: cualquier direccion inventada carga la web igualmente
-      copyFileSync(raiz, join(salida, '404.html'))
+      // Red de seguridad: cualquier direccion inventada carga la web igualmente.
+      // Va sin contenido: no es una pagina de verdad y no hay que ensenarsela a Google
+      writeFileSync(join(salida, '404.html'), portada, 'utf8')
       writeFileSync(join(salida, 'sitemap.xml'), sitemapDe(), 'utf8')
 
       console.log(`gramsa-prerender: ${generadas} paginas, 404.html y sitemap.xml`)

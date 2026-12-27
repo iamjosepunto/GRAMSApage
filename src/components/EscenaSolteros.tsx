@@ -15,7 +15,9 @@ const FIN = VECINOS.length * 2
 // Tiempo que bailan juntos antes de volver a empezar
 const DESCANSO = 6000
 
-const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Al compilar no hay navegador: en el HTML va ya el final
+const sinMovimiento = () =>
+  typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const ventana = (i: number) => ({ x: 88 + (i % POR_PLANTA) * 74.6, y: i < POR_PLANTA ? 128 : 222 })
 const plaza = (i: number) => ({ x: 52 + i * 42.3, y: i % 2 ? 354 : 340 })

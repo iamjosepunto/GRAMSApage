@@ -40,6 +40,113 @@
         "inLanguage": ["es", "en"]
       }
     </script>
+
+    <!-- El contenido va escrito en la pagina. Con JavaScript no se ensena hasta que
+         arranca la web, para que se vea igual que siempre. Se esconde lo escrito y no #root:
+         asi, quien tenga guardado el programa anterior tampoco ve la pagina en blanco -->
+    <script>
+      document.documentElement.classList.add('arrancando')
+    </script>
+    <style>
+      .arrancando #root > [data-escrito] {
+        display: none;
+      }
+    </style>
+    <!-- Sin JavaScript, las medidas que App.tsx toma en pantalla se calculan aqui -->
+    <noscript>
+      <style>
+        #root > div {
+          --pie: 132px;
+          --alto: min(100dvh - var(--pie), (100vw - 74px) * 2.2306);
+          --menu: calc(100vw - 12px - var(--alto) / 2.2306);
+          --logo: max(-5px, 5px + (var(--menu) - 78px) / 2);
+          --texto: calc(var(--logo) + 73px);
+        }
+        #root .menu-lateral {
+          left: 5px;
+          width: var(--menu);
+          font-size: max(min(17px, (var(--menu) - 3px) / 4.8), min(28px, var(--menu) / 13));
+        }
+        #root .logo-lateral {
+          left: var(--logo) !important;
+        }
+        #root .slogan-lateral,
+        #root .siglas-lateral {
+          --izq: var(--texto) !important;
+          left: var(--texto) !important;
+        }
+        @media (max-width: 400.98px) {
+          #root > div {
+            --pie: 145px;
+          }
+        }
+        @media (min-width: 640px) {
+          #root .menu-lateral span {
+            font-size: 1em !important;
+            letter-spacing: inherit !important;
+          }
+          #root .menu-lateral span.pc\:whitespace-nowrap {
+            letter-spacing: 0 !important;
+          }
+        }
+        @media (min-width: 640px) and (max-aspect-ratio: 1199/1000) {
+          #root > div {
+            --alto: min(100dvh - 132px, (100vw - 253px) * 2.2306);
+            --lado: calc((100vw - 249px - var(--alto) / 2.2306) / 2);
+            --menu: 246px;
+            --logo: calc(var(--lado) + 84px);
+          }
+          #root .menu-lateral {
+            left: var(--lado);
+            font-size: 20px;
+          }
+          #root .slogan-lateral,
+          #root .siglas-lateral {
+            --izq: calc(var(--texto) + var(--lado)) !important;
+            right: calc(var(--lado) + 100px);
+          }
+          #root > div > header {
+            right: var(--lado);
+          }
+        }
+        @media (min-width: 640px) and (min-aspect-ratio: 6/5) {
+          #root > div {
+            --ancho: calc(100dvh * 720 / 1606);
+            --caja: calc(220px + (100vw - 220px - var(--ancho)) / 2);
+            --menu: 279px;
+            --logo: calc(var(--caja) - var(--menu));
+            --fin: calc(var(--caja) + var(--ancho));
+          }
+          #root .menu-lateral,
+          #root .slogan-lateral,
+          #root .siglas-lateral {
+            left: var(--logo) !important;
+          }
+          #root .menu-lateral {
+            font-size: 1rem;
+          }
+          #root > div > header {
+            left: var(--fin);
+          }
+          #root > div > footer {
+            left: calc(var(--fin) + 5px);
+            max-width: calc(100vw - var(--fin) - 9px);
+          }
+        }
+        @media (min-width: 640px) and (max-width: 1199px) and (min-height: 600px) and (min-aspect-ratio: 6/5) {
+          #root > div {
+            --menu: 214px;
+          }
+        }
+        @media (min-width: 1200px) and (min-aspect-ratio: 6/5) {
+          #root > div > footer {
+            font-size: min(1.3125rem, (100vw - var(--fin) - 9px) / 14.8);
+            line-height: 1.25;
+            letter-spacing: 0.02em;
+          }
+        }
+      </style>
+    </noscript>
     <!-- Aviso de girar el movil: sale solo con el movil tumbado (pantalla tactil y menos de 480px de alto; las tabletas
          tienen mas) y desaparece al ponerlo en vertical. El idioma sale del lang de la pagina -->
     <style>

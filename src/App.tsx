@@ -25,6 +25,7 @@ import MapaUbicacion from './components/MapaUbicacion'
 import LanguageSwitcher from './components/LanguageSwitcher'
 import i18next from './i18n'
 import { SLUGS, leerRuta, rutaDe, subsDe } from './rutas'
+import type { Destino } from './rutas'
 import { enlaceA } from './enlace'
 
 // Paneles de las subrutas, de arriba abajo
@@ -77,7 +78,9 @@ const REDES: Red[] = [
 
 // La direccion manda sobre el idioma guardado: entrar en /es/... deja la web
 // en espanol. Se resuelve antes del primer render para que no haya parpadeo
-const RUTA_INICIAL = leerRuta(window.location.pathname)
+// Al compilar no hay navegador: ahi la pagina llega a App en la propiedad ruta
+const EN_NAVEGADOR = typeof window !== 'undefined'
+const RUTA_INICIAL = EN_NAVEGADOR ? leerRuta(window.location.pathname) : null
 if (RUTA_INICIAL) void i18next.changeLanguage(RUTA_INICIAL.idioma)
 
 function abreSubmenu(indice: number) {
@@ -115,6 +118,8 @@ const INTRO_VISTA = 'intro-vista'
 // direccion apunta a otra seccion o a una subruta, o si ya se vio en esta
 // sesion, se entra directo al contenido
 function tocaPresentacion() {
+  // En el HTML que se escribe al compilar va el contenido, no la presentacion
+  if (!EN_NAVEGADOR) return false
   if (RUTA_INICIAL && (RUTA_INICIAL.indice !== 0 || RUTA_INICIAL.sub !== null)) return false
   try {
     return sessionStorage.getItem(INTRO_VISTA) !== '1'
@@ -124,12 +129,10 @@ function tocaPresentacion() {
 }
 
 // Una seccion con submenu nunca se queda vacia: si no viene subruta, se abre la primera
-const SUB_INICIAL =
-  RUTA_INICIAL === null
-    ? null
-    : abreSubmenu(RUTA_INICIAL.indice)
-      ? (RUTA_INICIAL.sub ?? 0)
-      : RUTA_INICIAL.sub
+function subInicial(ruta: Destino | null) {
+  if (ruta === null) return null
+  return abreSubmenu(ruta.indice) ? (ruta.sub ?? 0) : ruta.sub
+}
 
 // Los dos menus comparten aspecto: se saca aqui para no repetir las clases
 // GRAMSA.page se escribe siempre asi, tambien dentro de textos en mayusculas
@@ -536,7 +539,7 @@ function Siglas({ dibujo = false }: { dibujo?: boolean }) {
 // desactivadas en el dispositivo se queda el fijo
 function LogoAnimado({ y, lado }: { y: number; lado: number }) {
   const [listo, setListo] = useState(false)
-  const [quieto] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [quieto] = useState(() => !EN_NAVEGADOR || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   return (
     <>
@@ -556,25 +559,40 @@ function LogoAnimado({ y, lado }: { y: number; lado: number }) {
   )
 }
 
-// Titulo de una pantalla o de un apartado: el aspecto esta en index.css
-function Titulo({ margen, children }: { margen: string; children: ReactNode }) {
+// Titulo de una pantalla o de un apartado: el aspecto esta en index.css. «principal» es para
+// el que dice de que trata la pagina: solo hay uno, y se ve igual que los demas
+function Titulo({ margen, principal = false, children }: { margen: string; principal?: boolean; children: ReactNode }) {
+  const Etiqueta = principal ? 'h1' : 'h2'
+
   return (
-    <h2 className="titulo" style={{ margin: margen }}>
+    <Etiqueta className="titulo" style={{ margin: margen }}>
       <span>{children}</span>
-    </h2>
+    </Etiqueta>
   )
 }
 
 // Titulo que se queda arriba mientras se desliza su pantalla. Si la pantalla tiene
 // varios, cada uno manda en su apartado y el siguiente lo empuja al llegar. «suelto»
 // es para el que no va dentro de una caja con margenes
-function TituloFijo({ debajo = '4cqw', suelto = false, children }: { debajo?: string; suelto?: boolean; children: ReactNode }) {
+function TituloFijo({
+  debajo = '4cqw',
+  suelto = false,
+  principal = false,
+  children
+}: {
+  debajo?: string
+  suelto?: boolean
+  principal?: boolean
+  children: ReactNode
+}) {
   return (
     <div
       className="titulo-fijo sticky top-0 z-10 shrink-0 bg-surface"
       style={{ margin: suelto ? '3cqw 0 0' : '-3cqw -6cqw 0', padding: `3cqw 6cqw ${debajo}` }}
     >
-      <Titulo margen="0">{children}</Titulo>
+      <Titulo margen="0" principal={principal}>
+        {children}
+      </Titulo>
     </div>
   )
 }
@@ -849,11 +867,11 @@ function PantallaPaneles({
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div className="flex flex-col" style={{ gap: '8cqw', padding: '6cqw' }}>
-        {paneles.map((panel) => {
+        {paneles.map((panel, i) => {
           const base = `paneles.${ruta}.${panel.clave}`
           return (
             <section key={panel.clave}>
-              <TituloFijo>{conMarca(t(`${base}.titulo`))}</TituloFijo>
+              <TituloFijo principal={i === 0}>{conMarca(t(`${base}.titulo`))}</TituloFijo>
               <ImagenConAro
                 src={panel.imagen}
                 animada={panel.animada}
@@ -939,7 +957,7 @@ function ImagenConAro({
   // Se guarda QUE imagen termino de cargar, no un simple si o no: al pasar de
   // panel cambia el src y el aro vuelve solo, sin desmontar el componente
   const [cargadaSrc, setCargadaSrc] = useState<string | null>(null)
-  const cargada = cargadaSrc === src
+  const cargada = cargadaSrc === src || !EN_NAVEGADOR
   const { imagen, cerca } = useCerca()
   const visible = useAnimada(src, cerca ? animada : undefined)
 
@@ -1092,7 +1110,7 @@ function PantallaUbicacion({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '4cqw 6cqw 3cqw' }}>
-        <TituloFijo debajo="3cqw">{t('ubicacion.titulo')}</TituloFijo>
+        <TituloFijo principal debajo="3cqw">{t('ubicacion.titulo')}</TituloFijo>
         <p className="text-ink" style={{ fontSize: '7.4cqw', lineHeight: 1.45 }}>
           {t('ubicacion.texto')}
         </p>
@@ -1144,7 +1162,7 @@ function PantallaContacto() {
   return (
     <Desplazable>
       <div style={{ padding: '3cqw 6cqw 1cqw' }}>
-        <TituloFijo debajo="2cqw">{t('contacto.titulo')}</TituloFijo>
+        <TituloFijo principal debajo="2cqw">{t('contacto.titulo')}</TituloFijo>
         <Aviso />
         <EligeTurno />
         <BloqueTelegram />
@@ -1352,12 +1370,12 @@ function CartelLista() {
 
 function PantallaEventos({ alContactar }: { alContactar: () => void }) {
   const { t } = useTranslation()
-  // El texto espera a que la imagen este descargada
-  const [lista, setLista] = useState(false)
+  // El texto espera a que la imagen este descargada. En el HTML que se escribe al compilar va siempre
+  const [lista, setLista] = useState(!EN_NAVEGADOR)
 
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
-      <TituloFijo suelto>{t('eventos.encabezado')}</TituloFijo>
+      <TituloFijo suelto principal>{t('eventos.encabezado')}</TituloFijo>
       <ImagenConAro
         src="/baile.webp"
         animada="/baile-animado.webp"
@@ -1407,7 +1425,7 @@ function PantallaSolteros({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
-        <TituloFijo>{t('solteros.titulo')}</TituloFijo>
+        <TituloFijo principal>{t('solteros.titulo')}</TituloFijo>
         <EscenaSolteros />
         <Tarjeta titulo={t('solteros.quien.titulo')} texto={t('solteros.quien.texto')} fondo="bg-enlace text-white" />
         <Tarjeta titulo={t('solteros.porque.titulo')} texto={t('solteros.porque.texto')} fondo="bg-cielo text-white" />
@@ -1438,7 +1456,7 @@ function PantallaMusica({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
-        <TituloFijo>{t('musica.titulo')}</TituloFijo>
+        <TituloFijo principal>{t('musica.titulo')}</TituloFijo>
         <EscenaMusica />
         <Tarjeta titulo={t('musica.musica.titulo')} texto={t('musica.musica.texto')} fondo="bg-enlace text-white" />
         <Tarjeta titulo={t('musica.actividades.titulo')} texto={t('musica.actividades.texto')} fondo="bg-cielo text-white" />
@@ -1467,7 +1485,7 @@ function PantallaComida({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
-        <TituloFijo>{t('comida.titulo')}</TituloFijo>
+        <TituloFijo principal>{t('comida.titulo')}</TituloFijo>
         <EscenaMesas />
         <EscenaBebidas />
         <Tarjeta titulo={t('comida.entre.titulo')} texto={t('comida.entre.texto')} fondo="bg-enlace text-white" />
@@ -1503,7 +1521,7 @@ function PantallaAforo({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
-        <TituloFijo>{t('aforo.titulo')}</TituloFijo>
+        <TituloFijo principal>{t('aforo.titulo')}</TituloFijo>
         <EscenaAforo />
         <Tarjeta titulo={t('aforo.paridad.titulo')} texto={t('aforo.paridad.texto')} fondo="bg-enlace text-white" />
         <Tarjeta titulo={t('aforo.garantia.titulo')} texto={t('aforo.garantia.texto')} fondo="bg-cielo text-white" />
@@ -1579,7 +1597,7 @@ function PantallaChimenea({ alContactar }: { alContactar: () => void }) {
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
         <section>
-          <TituloFijo>
+          <TituloFijo principal>
             <TituloEstacion simbolos={[COPO, SOL]}>{t('chimenea.bomba.titulo')}</TituloEstacion>
           </TituloFijo>
           <EscenaBomba />
@@ -1657,7 +1675,7 @@ function PantallaTransporte({ alContactar }: { alContactar: () => void }) {
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
         <section>
-          <TituloFijo>{t('transporte.titulo')}</TituloFijo>
+          <TituloFijo principal>{t('transporte.titulo')}</TituloFijo>
           <EscenaTransporte />
           <Tarjeta titulo={t('transporte.autobus.titulo')} texto={t('transporte.autobus.texto')} fondo="bg-enlace text-white" />
         </section>
@@ -1681,7 +1699,7 @@ function PantallaNormas({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
-        <TituloFijo>{t('normas.titulo')}</TituloFijo>
+        <TituloFijo principal>{t('normas.titulo')}</TituloFijo>
 
         {GRUPOS_NORMAS.map((grupo, i) => {
           const lista = t(`normas.grupos.${grupo}.lista`, { returnObjects: true }) as string[]
@@ -1794,7 +1812,7 @@ function PantallaFotos({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
-        <TituloFijo>{t('fotos.titulo')}</TituloFijo>
+        <TituloFijo principal>{t('fotos.titulo')}</TituloFijo>
         <div className="text-ink" style={{ fontSize: '7.4cqw', lineHeight: 1.5 }}>
           <Lineas texto={t('fotos.texto')} />
         </div>
@@ -1877,7 +1895,7 @@ function PantallaObjetivo({ alContactar }: { alContactar: () => void }) {
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
       <div style={{ padding: '6cqw' }}>
-        <TituloFijo debajo="3cqw">{t('objetivo.titulo')}</TituloFijo>
+        <TituloFijo principal debajo="3cqw">{t('objetivo.titulo')}</TituloFijo>
         <DibujoObjetivo nombre="sofa" />
         <div className="font-bold text-ink" style={{ fontSize: '7.4cqw', lineHeight: 1.35, marginTop: '4cqw' }}>
           <Lineas texto={t('objetivo.entrada')} />
@@ -1914,7 +1932,7 @@ function PantallaEquipo({ alContactar }: { alContactar: () => void }) {
 
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
-      <TituloFijo suelto>{t('equipo.titulo')}</TituloFijo>
+      <TituloFijo suelto principal>{t('equipo.titulo')}</TituloFijo>
       <ImagenConAro
         src="/equipo.webp"
         animada="/equipo-animado.webp"
@@ -2015,8 +2033,8 @@ function EnConstruccion({
 // Pantalla de redes sociales: la lista de paginas donde se anuncian los eventos
 function PantallaRedes({ alContactar }: { alContactar: () => void }) {
   const { t } = useTranslation()
-  // El texto espera a que la imagen este descargada
-  const [lista, setLista] = useState(false)
+  // El texto espera a que la imagen este descargada. En el HTML que se escribe al compilar va siempre
+  const [lista, setLista] = useState(!EN_NAVEGADOR)
 
   // Pagina pulsada que todavia no tiene direccion
   const [enObras, setEnObras] = useState<Red | null>(null)
@@ -2029,7 +2047,7 @@ function PantallaRedes({ alContactar }: { alContactar: () => void }) {
 
   return (
     <Desplazable pie={<PieApuntarse alPulsar={alContactar} />}>
-      <TituloFijo suelto>{t('redes.titulo')}</TituloFijo>
+      <TituloFijo suelto principal>{t('redes.titulo')}</TituloFijo>
       <ImagenConAro
         src="/redes.webp"
         animada="/redes-animado.webp"
@@ -2094,18 +2112,19 @@ function PantallaRedes({ alContactar }: { alContactar: () => void }) {
   )
 }
 
-export default function App() {
+// ruta solo la pasa servidor.tsx al compilar; en el navegador sale de la direccion
+export default function App({ ruta = RUTA_INICIAL }: { ruta?: Destino | null }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? 'en'
   const [intro, setIntro] = useState<'dentro' | 'saliendo' | 'fuera'>(() =>
     tocaPresentacion() ? 'dentro' : 'fuera'
   )
   const logo = useAnimada('/logo-gramsa.webp', '/logo-animado.webp')
-  const [seccion, setSeccion] = useState(RUTA_INICIAL?.indice ?? 0)
-  const [subActiva, setSubActiva] = useState<number | null>(SUB_INICIAL)
+  const [seccion, setSeccion] = useState(ruta?.indice ?? 0)
+  const [subActiva, setSubActiva] = useState<number | null>(() => subInicial(ruta))
   // El submenu se abre al entrar en la seccion y tambien al llegar por una ruta anidada
   const [enSubmenu, setEnSubmenu] = useState(
-    RUTA_INICIAL ? abreSubmenu(RUTA_INICIAL.indice) : false
+    ruta ? abreSubmenu(ruta.indice) : false
   )
   // Cambia con cada pulsacion del menu: la seccion se abre siempre desde su inicio
   const [visita, setVisita] = useState(0)
@@ -2335,6 +2354,9 @@ export default function App() {
   const enUbicacion = SLUGS.en[seccion] === 'location' && subActiva === null
   const enContacto = SLUGS.en[seccion] === 'contact' && subActiva === null
 
+  // En la portada, el nombre completo del grupo es el titulo de la pagina; en las demas lo lleva su pantalla
+  const Nombre = conEscena ? 'h1' : 'p'
+
   const nombreActual =
     subActiva === null || !tabla
       ? t(`secciones.v${seccion}`)
@@ -2357,7 +2379,8 @@ export default function App() {
     }
 
     const title = `${nombreActual} | ${t('hero.title')}`
-    const description = t('meta.description')
+    // Cada pagina tiene la suya, con el slug ingles por clave, igual que en vite.config.ts
+    const description = t(`descripciones.${rutaSub ?? SLUGS.en[seccion]}`)
     const url = `${DOMINIO}${camino}`
 
     document.documentElement.lang = language
@@ -2370,7 +2393,7 @@ export default function App() {
 
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (canonical) canonical.href = url
-  }, [language, seccion, subActiva, nombreActual, t])
+  }, [language, seccion, subActiva, nombreActual, rutaSub, t])
 
   return (
     <div className="relative min-h-dvh overflow-hidden">
@@ -2535,7 +2558,7 @@ export default function App() {
       </p>
 
       {/* El nombre completo, donde hay sitio: en el ordenador y en la tableta en vertical */}
-      <p
+      <Nombre
         style={estiloEslogan}
         className={[
           'siglas-lateral absolute right-[100px] z-10 hidden text-center font-display font-bold leading-[1.15]',
@@ -2544,7 +2567,7 @@ export default function App() {
         ].join(' ')}
       >
         <Siglas />
-      </p>
+      </Nombre>
 
       {intro !== 'fuera' && (
         <>

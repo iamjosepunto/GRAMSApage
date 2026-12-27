@@ -19,7 +19,9 @@ const PIELES = ['#f6c9a4', '#8d5a3a', '#e8b088', '#c98a5e', '#fbd8bd']
 const PELOS = ['#3b2314', '#1d1a22', '#b5521f', '#6b3f22', '#e0a93b']
 const ROPAS = ['#ff4f8b', '#ffb700', '#19b5a5', '#ff7a2f', '#4aa8ff', '#7a28c9']
 
-const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Al compilar no hay navegador: en el HTML va ya el final
+const sinMovimiento = () =>
+  typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Lugar de cada persona: dos filas por lado, la de detras subida a un escalon
 function sitio(mujer: boolean, orden: number) {

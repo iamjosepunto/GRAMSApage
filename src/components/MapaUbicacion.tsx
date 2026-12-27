@@ -35,7 +35,9 @@ const PUEBLOS: { nombre: string; x: number; y: number }[] = [
   { nombre: 'Olías del Rey', x: 426, y: 505.6 }
 ]
 
-const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Al compilar no hay navegador: en el HTML va ya el final
+const sinMovimiento = () =>
+  typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function Coche({ ruta, color, inicio }: { ruta: string; color: string; inicio: string }) {
   return (
