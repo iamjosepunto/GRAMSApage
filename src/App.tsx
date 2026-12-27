@@ -1,5 +1,5 @@
 ﻿// UBICACION: src/App.tsx
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import DatosSolteros from './components/DatosSolteros'
@@ -55,7 +55,7 @@ const DOMINIO = 'https://gramsa.page'
 
 // Unica direccion de contacto del proyecto: vive aqui y no en los diccionarios
 // porque es la misma en los dos idiomas y la usa el enlace de Telegram
-const TELEGRAM = '@gramsa_app'
+const TELEGRAM = '@gramsa_page'
 
 // Galeria: cada foto es public/foto-NN.webp con su miniatura public/mini-NN.webp.
 // Son quince, de la 02 a la 16
@@ -967,8 +967,18 @@ function DatoTelegram({ etiqueta, valor, fondo }: { etiqueta: string; valor: str
         </th>
       </tr>
       <tr style={{ background: fondo }}>
-        <td className="break-all font-mono font-medium text-crema" style={{ fontSize: '4.7cqw', lineHeight: 1.25, padding: '1cqw 0 1cqw 3cqw' }}>
-          {valor}
+        <td className="wrap-anywhere font-mono font-medium text-crema" style={{ fontSize: '4.7cqw', lineHeight: 1.25, padding: '1cqw 0 1cqw 3cqw' }}>
+          {/* Si no cabe en una linea, parte despues de la barra y no por la mitad del nombre */}
+          {valor.split('/').map((parte, i) => (
+            <Fragment key={i}>
+              {i > 0 && (
+                <>
+                  /<wbr />
+                </>
+              )}
+              {parte}
+            </Fragment>
+          ))}
         </td>
         <td style={{ width: '26cqw', padding: '1cqw 2cqw 1.6cqw' }}>
           <button
