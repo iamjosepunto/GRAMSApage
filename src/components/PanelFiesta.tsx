@@ -1,5 +1,5 @@
 ﻿// UBICACION: src/components/PanelFiesta.tsx
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 const COLORES = ['#ff4f8b', '#ffb700', '#19b5a5', '#ff7a2f', '#4aa8ff', '#7a28c9']
 const ESTRELLA = 'M0-12L3.5-4 12-3.5 5.5 2 7.5 11 0 6-7.5 11-5.5 2-12-3.5-3.5-4Z'
@@ -148,6 +148,60 @@ export default function PanelFiesta() {
           </g>
         </g>
       ))}
+    </svg>
+  )
+}
+
+// Lo que se alterna con los globos en los huecos de las tabletas: lo mismo que en el ordenador, mas la bola de luces
+const OTROS: ReactNode[] = [
+  VOLADORES[3].dibujo,
+  VOLADORES[2].dibujo,
+  VOLADORES[4].dibujo,
+  <Bola key="bola" r={19} />,
+  VOLADORES[1].dibujo,
+  VOLADORES[5].dibujo,
+  VOLADORES[0].dibujo
+]
+
+// Huecos de los lados en las tabletas y, a la izquierda, en el ordenador. Reparte los mismos dibujos por el sitio que haya, en tantas columnas como quepan:
+// un globo si y un globo no. «desde» cambia por cual se empieza, para que los dos lados no salgan iguales; «mayor» es el tamano de los dibujos cuando sobra sitio (1.07 es el del panel de la derecha en el ordenador)
+export function LadoFiesta({ ancho, alto, desde = 0, mayor = 0.85 }: { ancho: number; alto: number; desde?: number; mayor?: number }) {
+  const columnas = Math.max(1, Math.round(ancho / (87 * mayor)))
+  const celda = ancho / columnas
+  const escala = Math.min(mayor, celda / 72)
+  const filas = Math.max(1, Math.floor(alto / (112 * escala)))
+  const fila = alto / filas
+  return (
+    <svg viewBox={`0 0 ${ancho} ${alto}`} width={ancho} height={alto} className="block">
+      {Array.from({ length: Math.round((ancho * alto) / 7000) + 4 }, (_, i) => (
+        <g key={i} transform={`translate(${6 + ((i * 71) % Math.max(1, ancho - 24))} 0)`}>
+          <g
+            className="confeti-lado"
+            style={{ '--caida': `${alto + 20}px`, animationDuration: `${10 + (i % 5) * 1.5}s`, animationDelay: `${i * -1.37}s` } as CSSProperties}
+          >
+            {i % 4 === 3 ? (
+              <path d="M0-7q4 3.5 0 7t0 7" fill="none" stroke={COLORES[i % 6]} strokeWidth="2.5" strokeLinecap="round" />
+            ) : (
+              <rect x="-4" y="-2.5" width="8" height="5" rx="1.2" fill={COLORES[i % 6]} />
+            )}
+          </g>
+        </g>
+      ))}
+      {Array.from({ length: filas * columnas }, (_, n) => {
+        const f = Math.floor(n / columnas)
+        const c = n % columnas
+        const globo = (f + c + desde) % 2 === 0
+        const k = f * columnas + c + desde
+        // Las columnas de en medio van algo mas bajas, para que no parezca una tabla
+        const baja = c % 2 === 1 ? fila * 0.16 : 0
+        return (
+          <g key={n} transform={`translate(${celda * (c + 0.5)} ${fila * (f + 0.4) + baja}) scale(${escala})`}>
+            <g className={globo ? 'flota' : 'flota flota-mas'} style={{ animationDelay: `${n * -0.7}s` }}>
+              {globo ? <Globo color={COLORES[(k * 5 + f) % 6]} /> : OTROS[(k >> 1) % OTROS.length]}
+            </g>
+          </g>
+        )
+      })}
     </svg>
   )
 }

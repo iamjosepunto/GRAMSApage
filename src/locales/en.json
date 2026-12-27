@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "GRAMSA.app | Group of Single Friends from La Sagra (Toledo-Spain)",
+    "title": "GRAMSA.page | Group of Single Friends from La Sagra (Toledo-Spain)",
     "description": "A group of friends that hosts private events in Cabañas de la Sagra so that single people from anywhere in the world can meet. A private initiative."
   },
   "hero": {
-    "title": "GRAMSA.app",
+    "title": "GRAMSA.page",
     "slogan": "Come and meet singles!",
     "siglas": "Group of Single Friends from La Sagra"
   },
@@ -15,7 +15,7 @@
   },
   "footer": {
     "rights": "All rights reserved",
-    "aviso": "GRAMSA.app is a private, non-profit initiative, with no business, professional or commercial activity."
+    "aviso": "GRAMSA.page is a private, non-profit initiative, with no business, professional or commercial activity."
   },
   "menu": {
     "label": "Sections"
@@ -23,8 +23,8 @@
   "secciones": {
     "v0": "Home",
     "v1": "Our aim",
-    "v2": "Straight singles",
-    "v3": "Free events",
+    "v2": "Free events",
+    "v3": "Straight singles",
     "v4": "Balance and capacity",
     "v5": "Winter and summer",
     "v6": "Food and drink",
@@ -47,7 +47,7 @@
   },
   "subs": {
     "volver": "Back",
-    "what-it-is": "What is GRAMSA.app?"
+    "what-it-is": "What is GRAMSA.page?"
   },
   "ubicacion": {
     "titulo": "Venue location",
@@ -494,7 +494,7 @@
       },
       "limpia": {
         "titulo": "Clean and ready",
-        "texto": "The pool is already clean and properly treated.\nThe GRAMSA.app team takes care of that."
+        "texto": "The pool is already clean and properly treated.\nThe GRAMSA.page team takes care of that."
       }
     }
   },
@@ -519,8 +519,8 @@
     "siguiente": "Next",
     "what-it-is": {
       "p1": {
-        "titulo": "What is GRAMSA.app?",
-        "texto": "GRAMSA.app is the Group of Single Friends from La Sagra (Toledo-Spain).\nWe host private events so that single people from anywhere in the world can meet."
+        "titulo": "What is GRAMSA.page?",
+        "texto": "GRAMSA.page is the Group of Single Friends from La Sagra (Toledo-Spain).\nWe host private events so that single people from anywhere in the world can meet."
       },
       "p2": {
         "titulo": "Who is it for?",

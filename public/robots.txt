@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gramsa.app/sitemap.xml
+Sitemap: https://gramsa.page/sitemap.xml

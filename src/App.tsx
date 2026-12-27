@@ -16,7 +16,7 @@ import EscenaMusica from './components/EscenaMusica'
 import EscenaPiscina from './components/EscenaPiscina'
 import EscenaPista from './components/EscenaPista'
 import MaterialesChimenea from './components/MaterialesChimenea'
-import PanelFiesta from './components/PanelFiesta'
+import PanelFiesta, { LadoFiesta } from './components/PanelFiesta'
 import TablaMateriales from './components/TablaMateriales'
 import EscenaSolteros from './components/EscenaSolteros'
 import { EscenaCancion, EscenaEstatuas, EscenaMimica, EscenaPresentaciones, EscenaSillas } from './components/EscenasJuegos'
@@ -51,7 +51,7 @@ const OG_LOCALES: Record<string, string> = {
   en: 'en_US'
 }
 
-const DOMINIO = 'https://gramsa.app'
+const DOMINIO = 'https://gramsa.page'
 
 // Unica direccion de contacto del proyecto: vive aqui y no en los diccionarios
 // porque es la misma en los dos idiomas y la usa el enlace de Telegram
@@ -97,6 +97,12 @@ const CON_NEXO = [SLUGS.en.indexOf('capacity'), SLUGS.en.indexOf('winter-and-sum
 
 // Separacion del menu con el borde izquierdo de la pantalla, en movil
 const MARGEN_MENU = 5
+// En tableta en vertical, los botones van al ancho del texto mas largo (RELACIONES PÚBLICAS). Con los 3px de aire
+// hasta la caja son los 249 del left-[249px] de la caja
+const ANCHO_TABLETA = 246
+// La fiesta de la derecha empieza debajo de las banderas, que ocupan esto de ancho
+const ARRIBA_FIESTA = 108
+const ANCHO_IDIOMAS = 150
 // Ancho del logo de la cabecera, en movil. El dibujo trae 5px de aire a cada lado
 const ANCHO_LOGO = 78
 const AIRE_LOGO = 5
@@ -126,9 +132,9 @@ const SUB_INICIAL =
       : RUTA_INICIAL.sub
 
 // Los dos menus comparten aspecto: se saca aqui para no repetir las clases
-// GRAMSA.app se escribe siempre asi, tambien dentro de textos en mayusculas
+// GRAMSA.page se escribe siempre asi, tambien dentro de textos en mayusculas
 // y lo mismo «APPs», con la ese en minuscula
-const CON_MINUSCULAS = /(GRAMSA\.app|APPs)/
+const CON_MINUSCULAS = /(GRAMSA\.page|APPs)/
 
 function conMarca(texto: string) {
   // Al partir con un grupo, las posiciones impares son las palabras encontradas
@@ -2069,8 +2075,10 @@ export default function App() {
   const [visita, setVisita] = useState(0)
   const [pantallaCompleta, setPantallaCompleta] = useState(false)
   const menu = useRef<HTMLElement>(null)
-  const [borde, setBorde] = useState({ izq: 0, der: 0, ancho: 0, zona: 0 })
+  const [borde, setBorde] = useState({ izq: 0, der: 0, ancho: 0, zona: 0, ordenador: false, alto: 0, total: 0 })
   const [esEscritorio, setEsEscritorio] = useState(false)
+  const [esTableta, setEsTableta] = useState(false)
+  const [altoPie, setAltoPie] = useState(0)
   const zonaImagen = useRef<HTMLDivElement>(null)
   const pie = useRef<HTMLElement>(null)
   const logoIntro = useRef<HTMLImageElement>(null)
@@ -2123,10 +2131,26 @@ export default function App() {
   // En escritorio todo se agrupa en un escenario del ancho de menu mas imagen
   useEffect(() => {
     const consulta = window.matchMedia('(min-width: 640px) and (min-aspect-ratio: 6/5)')
-    const mirar = () => setEsEscritorio(consulta.matches)
+    const vertical = window.matchMedia('(min-width: 640px) and (max-aspect-ratio: 1199/1000)')
+    const mirar = () => {
+      setEsEscritorio(consulta.matches)
+      setEsTableta(vertical.matches)
+    }
     mirar()
     consulta.addEventListener('change', mirar)
-    return () => consulta.removeEventListener('change', mirar)
+    vertical.addEventListener('change', mirar)
+    return () => {
+      consulta.removeEventListener('change', mirar)
+      vertical.removeEventListener('change', mirar)
+    }
+  }, [])
+
+  useEffect(() => {
+    const p = pie.current
+    if (!p) return
+    const observador = new ResizeObserver(() => setAltoPie(p.offsetHeight))
+    observador.observe(p)
+    return () => observador.disconnect()
   }, [])
 
   // Los bordes del grupo salen de la imagen, que no se mueve de su sitio
@@ -2140,7 +2164,11 @@ export default function App() {
         izq: Math.round(r.left - n.offsetWidth),
         der: Math.round(r.right),
         ancho: n.offsetWidth,
-        zona: Math.floor(r.left)
+        zona: Math.floor(r.left),
+        // Desde 1200px de ancho no es una tableta: el pie va mas grande
+        ordenador: window.innerWidth >= 1200,
+        alto: window.innerHeight,
+        total: window.innerWidth
       })
     }
     const observador = new ResizeObserver(medir)
@@ -2206,9 +2234,11 @@ export default function App() {
 
   // En movil el menu ocupa todo el ancho libre hasta la caja y su letra crece con
   // el: la palabra mas larga de una linea tiene ocho letras (4,8 em)
-  const anchoMenu = borde.zona - MARGEN_MENU - 3
-  // En una tableta en vertical el menu es muy ancho y la letra crece con el
-  const letraMenu = Math.max(Math.min(17, (anchoMenu - 3) / 4.8), Math.min(28, anchoMenu / 13))
+  // En tableta en vertical mide lo que su texto y lo que sobra se reparte a los dos lados
+  const lado = esTableta && !esEscritorio && borde.zona > 0 ? borde.zona - ANCHO_TABLETA - 3 : 0
+  const izqMenu = esTableta ? lado : MARGEN_MENU
+  const anchoMenu = esTableta ? ANCHO_TABLETA : borde.zona - MARGEN_MENU - 3
+  const letraMenu = esTableta ? 20 : Math.max(Math.min(17, (anchoMenu - 3) / 4.8), Math.min(28, anchoMenu / 13))
   // Lo que mide un boton por dentro, en letras de su propio tamano
   const hueco = borde.zona > 0 ? (anchoMenu - 3) / letraMenu : 4.8
   const estiloMenu = pantallaCompleta
@@ -2216,11 +2246,18 @@ export default function App() {
     : esEscritorio
       ? { left: borde.izq }
       : borde.zona > 0
-        ? { left: MARGEN_MENU, width: anchoMenu, fontSize: letraMenu }
+        ? { left: izqMenu, width: anchoMenu, fontSize: letraMenu }
         : undefined
 
+  // La fiesta de la derecha acaba encima del pie, que ocupa mas lineas cuanto mas estrecho es su sitio. Su dibujo mide
+  // 260 x 560: el ancho sale del alto, hasta 279px, y lo que sobra se llena aparte
+  const altoFiesta = Math.max(0, borde.alto - ARRIBA_FIESTA - Math.max(118, altoPie + 11))
+  const huecoFiesta = borde.total - borde.der - SEPARACION - 12
+  const anchoFiesta = Math.max(0, Math.min(279, huecoFiesta, (altoFiesta * 260) / 560))
+  const sobraFiesta = Math.floor(huecoFiesta - anchoFiesta)
+
   // En movil el logo va centrado sobre los botones, y el eslogan empieza donde el acaba
-  const izqLogo = borde.zona > 0 ? Math.max(-AIRE_LOGO, MARGEN_MENU + (anchoMenu - ANCHO_LOGO) / 2) : 0
+  const izqLogo = borde.zona > 0 ? Math.max(-AIRE_LOGO, izqMenu + (anchoMenu - ANCHO_LOGO) / 2) : 0
   // y su letra sale del hueco que queda hasta las banderas: en mayusculas, la linea mas
   // larga mide 8,3 em y asi siempre cabe en dos lineas
   const izqEslogan = izqLogo + ANCHO_LOGO - AIRE_LOGO
@@ -2228,7 +2265,7 @@ export default function App() {
     ? undefined
     : esEscritorio
       ? { left: borde.izq }
-      : ({ left: izqEslogan, '--izq': `${izqEslogan}px` } as CSSProperties)
+      : ({ left: izqEslogan, ...(esTableta ? { right: lado + 100 } : {}), '--izq': `${izqEslogan + lado}px` } as CSSProperties)
 
   const tabla = subsDe(seccion)
   // Sin subruta elegida: las secciones con escena la muestran, las de submenu no
@@ -2358,7 +2395,7 @@ export default function App() {
         className={
           pantallaCompleta
             ? 'fixed inset-0 z-40 bg-fondo'
-            : 'absolute bottom-[74px] left-[70px] right-0 top-[58px] my-auto ml-auto mr-1 aspect-[720/1606] h-[min(calc(100dvh-132px),calc((100vw-74px)*2.2306))] max-[401px]:bottom-[87px] max-[401px]:h-[min(calc(100dvh-145px),calc((100vw-74px)*2.2306))] pc:bottom-0 pc:left-[220px] pc:top-0 pc:mx-auto pc:my-0 pc:h-dvh'
+            : 'absolute bottom-[74px] left-[70px] right-0 top-[58px] my-auto ml-auto mr-1 aspect-[720/1606] h-[min(calc(100dvh-132px),calc((100vw-74px)*2.2306))] max-[401px]:bottom-[87px] max-[401px]:h-[min(calc(100dvh-145px),calc((100vw-74px)*2.2306))] tableta:left-[249px] tableta:mx-auto tableta:h-[min(calc(100dvh-132px),calc((100vw-253px)*2.2306))] pc:bottom-0 pc:left-[220px] pc:top-0 pc:mx-auto pc:my-0 pc:h-dvh'
         }
       >
         {conEscena && tabla && (
@@ -2544,16 +2581,47 @@ export default function App() {
 
       {/* En el ordenador los globos llenan el hueco que queda entre los idiomas y el pie */}
       {esEscritorio && !pantallaCompleta && borde.der > 0 && (
-        <div
-          aria-hidden="true"
-          className="globos-lado pointer-events-none absolute bottom-[118px] top-[108px] z-10"
-          style={{ left: borde.der + SEPARACION, right: 12, maxWidth: borde.ancho }}
-        >
-          <PanelFiesta />
-        </div>
+        <>
+          <div
+            aria-hidden="true"
+            className="globos-lado pointer-events-none absolute z-10"
+            style={{ left: borde.der + SEPARACION, top: ARRIBA_FIESTA, width: anchoFiesta, height: altoFiesta }}
+          >
+            <PanelFiesta />
+          </div>
+          {/* y lo que sobra a su derecha, desde arriba, y al lado de las banderas */}
+          {altoFiesta > 200 && sobraFiesta > 40 && (
+            <div aria-hidden="true" className="pointer-events-none absolute right-2 top-2">
+              <LadoFiesta ancho={sobraFiesta} alto={ARRIBA_FIESTA + altoFiesta - 8} desde={3} mayor={borde.ordenador ? 1.07 : 0.85} />
+            </div>
+          )}
+          {altoFiesta > 200 && anchoFiesta - ANCHO_IDIOMAS > 40 && (
+            <div aria-hidden="true" className="pointer-events-none absolute top-1" style={{ left: borde.der + ANCHO_IDIOMAS }}>
+              <LadoFiesta ancho={anchoFiesta - ANCHO_IDIOMAS} alto={ARRIBA_FIESTA - 4} mayor={0.85} />
+            </div>
+          )}
+        </>
       )}
 
-      <header style={esEscritorio && !pantallaCompleta ? { left: borde.der } : undefined} className="absolute right-1 top-[5px] z-20 rounded-lg bg-fondo pc:right-auto pc:top-4">
+      {/* La misma fiesta en los demas huecos: en el ordenador y en la tableta en horizontal, a la izquierda; en vertical, a los dos lados y
+          hasta el pie. El dibujo del logo empieza donde los botones, asi que el hueco acaba ahi */}
+      {!pantallaCompleta && esEscritorio && (borde.ordenador || borde.alto >= 600) && borde.izq > 40 && (
+        <div aria-hidden="true" className="pointer-events-none absolute left-2 top-2">
+          <LadoFiesta ancho={borde.izq - 20} alto={borde.alto - 16} mayor={borde.ordenador ? 1.07 : 0.85} />
+        </div>
+      )}
+      {!pantallaCompleta && esTableta && lado > 24 && (
+        <>
+          <div aria-hidden="true" className="pointer-events-none absolute left-1 top-2">
+            <LadoFiesta ancho={lado - 8} alto={borde.alto - altoPie - 20} />
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute right-1 top-2">
+            <LadoFiesta ancho={lado - 8} alto={borde.alto - altoPie - 20} desde={3} />
+          </div>
+        </>
+      )}
+
+      <header style={esEscritorio && !pantallaCompleta ? { left: borde.der } : esTableta ? { right: lado } : undefined} className="absolute right-1 top-[5px] z-20 rounded-lg bg-fondo pc:right-auto pc:top-4">
         <LanguageSwitcher caminoEn={(idioma) => rutaDe(idioma, seccion, subActiva)} />
       </header>
 
@@ -2561,11 +2629,18 @@ export default function App() {
         ref={pie}
         style={
           esEscritorio && !pantallaCompleta
-            ? { left: borde.der + SEPARACION, maxWidth: `calc(100vw - ${borde.der + SEPARACION + 4}px)` }
+            ? {
+                left: borde.der + SEPARACION,
+                maxWidth: `calc(100vw - ${borde.der + SEPARACION + 4}px)`,
+                // En el ordenador, a 21px o lo justo para que «Todos los derechos» quepa en una linea
+                ...(borde.ordenador
+                  ? { fontSize: `min(1.3125rem, calc((100vw - ${borde.der + SEPARACION + 4}px) / 14.8))`, lineHeight: 1.25, letterSpacing: '0.02em' }
+                  : {})
+              }
             : undefined
-        } className="absolute bottom-1 left-1 right-1 z-20 flex flex-col items-center gap-y-0.5 rounded-lg font-mono text-[length:min(15px,calc((100vw_-_10px)/21.7))] leading-[1.2] tracking-[0.02em] text-muted pc:bottom-2 pc:left-2 pc:right-auto pc:items-start pc:text-left pc:text-[0.82rem] pc:leading-normal pc:tracking-[0.06em]">
-        <span className="order-3 text-center pc:max-w-[279px] text-[length:min(0.68rem,2.9vw)] leading-[1.2] tracking-normal text-[#086b61] pc:text-left pc:text-[0.82rem]">{t('footer.aviso')}</span>
-        <span className="order-2 flex items-center whitespace-nowrap text-[#1259c4] pc:flex-wrap pc:gap-x-1.5">
+        } className="absolute bottom-1 left-1 right-1 z-20 flex flex-col items-center gap-y-0.5 rounded-lg pc:bg-fondo tableta:flex-row tableta:flex-wrap tableta:justify-center tableta:gap-x-6 tableta:text-[length:min(20px,calc((100vw_-_34px)/36))] font-mono text-[length:min(15px,calc((100vw_-_10px)/21.7))] leading-[1.2] tracking-[0.02em] text-muted pc:bottom-2 pc:left-2 pc:right-auto pc:items-start pc:text-left pc:text-[0.82rem] pc:leading-normal pc:tracking-[0.06em]">
+        <span className="order-3 text-center tableta:w-full tableta:text-balance tableta:text-[length:min(15px,calc((100vw_-_10px)/42))] tableta:leading-[1.15] pc:max-w-[279px] text-[length:min(0.68rem,2.9vw)] leading-[1.2] tracking-normal text-[#086b61] pc:text-left pc:text-[0.82rem] pc:min-[1200px]:mt-1 pc:min-[1200px]:max-w-none pc:min-[1200px]:text-[0.8em]">{t('footer.aviso')}</span>
+        <span className="order-2 flex items-center whitespace-nowrap text-[#1259c4] pc:flex-wrap pc:gap-x-1.5 pc:min-[1200px]:flex-nowrap pc:min-[1200px]:items-start">
           {`©${new Date().getFullYear()}`}
           <span className="ml-1.5 pc:ml-0 pc:whitespace-normal">{t('footer.rights')}</span></span><span className="order-1 flex items-center gap-1.5 whitespace-nowrap"><strong className="text-black">By</strong><a href="https://iamjosepunto.dev" target="_blank" rel="noopener noreferrer" className="font-bold text-logo underline underline-offset-2 transition-colors hover:text-accent">IamJosePunto.dev</a>
         </span>
@@ -2573,5 +2648,3 @@ export default function App() {
     </div>
   )
 }
-
-

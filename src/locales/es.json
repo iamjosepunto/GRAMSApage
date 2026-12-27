@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "GRAMSA.app | GRupo de AMigos solteros de la SAgra (Toledo-España)",
+    "title": "GRAMSA.page | GRupo de AMigos solteros de la SAgra (Toledo-España)",
     "description": "Grupo de amigos que organiza eventos privados en Cabañas de la Sagra para que personas solteras de cualquier parte del mundo se conozcan. Iniciativa particular."
   },
   "hero": {
-    "title": "GRAMSA.app",
+    "title": "GRAMSA.page",
     "slogan": "¡Ven y conoce solter@s!",
     "siglas": "GRupo de AMigos solteros de la SAgra"
   },
@@ -15,7 +15,7 @@
   },
   "footer": {
     "rights": "Todos los derechos reservados",
-    "aviso": "GRAMSA.app es una iniciativa particular, sin ánimo de lucro, sin actividad empresarial, profesional ni comercial."
+    "aviso": "GRAMSA.page es una iniciativa particular, sin ánimo de lucro, sin actividad empresarial, profesional ni comercial."
   },
   "menu": {
     "label": "Secciones"
@@ -23,8 +23,8 @@
   "secciones": {
     "v0": "Inicio",
     "v1": "Nuestro objetivo",
-    "v2": "Solter@s heteros",
-    "v3": "Eventos gratuitos",
+    "v2": "Eventos gratuitos",
+    "v3": "Solter@s heteros",
     "v4": "Paridad y aforo",
     "v5": "Invierno y verano",
     "v6": "Comida y bebida",
@@ -47,7 +47,7 @@
   },
   "subs": {
     "volver": "Volver",
-    "what-it-is": "¿Qué es GRAMSA.app?"
+    "what-it-is": "¿Qué es GRAMSA.page?"
   },
   "ubicacion": {
     "titulo": "Ubicación del local",
@@ -494,7 +494,7 @@
       },
       "limpia": {
         "titulo": "Limpia y a punto",
-        "texto": "La piscina ya está limpia y tratada adecuadamente.\nDe eso se encarga el equipo de GRAMSA.app."
+        "texto": "La piscina ya está limpia y tratada adecuadamente.\nDe eso se encarga el equipo de GRAMSA.page."
       }
     }
   },
@@ -519,8 +519,8 @@
     "siguiente": "Siguiente",
     "what-it-is": {
       "p1": {
-        "titulo": "¿Qué es GRAMSA.app?",
-        "texto": "GRAMSA.app es el GRupo de AMigos solteros de la SAgra (Toledo-España).\nOrganizamos eventos privados para que personas solteras de cualquier parte del mundo se conozcan."
+        "titulo": "¿Qué es GRAMSA.page?",
+        "texto": "GRAMSA.page es el GRupo de AMigos solteros de la SAgra (Toledo-España).\nOrganizamos eventos privados para que personas solteras de cualquier parte del mundo se conozcan."
       },
       "p2": {
         "titulo": "¿Para quién es?",

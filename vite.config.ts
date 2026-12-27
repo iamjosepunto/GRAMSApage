@@ -7,7 +7,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Dominio propio del sitio, para URLs, canonicals y sitemap
-const DOMINIO = 'https://gramsa.app'
+const DOMINIO = 'https://gramsa.page'
 const IDIOMAS = ['en', 'es'] as const
 const OG_LOCALES = { en: 'en_US', es: 'es_ES' } as const
 
