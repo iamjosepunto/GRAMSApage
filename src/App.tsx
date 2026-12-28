@@ -2701,7 +2701,7 @@ export default function App({ ruta = RUTA_INICIAL }: { ruta?: Destino | null }) 
         <span className="order-3 text-center tableta:w-full tableta:text-balance tableta:text-[length:min(15px,calc((100vw_-_10px)/42))] tableta:leading-[1.15] pc:max-w-[279px] text-[length:min(0.68rem,2.9vw)] leading-[1.2] tracking-normal text-[#086b61] pc:text-left pc:text-[0.82rem] pc:min-[1200px]:mt-1 pc:min-[1200px]:max-w-none pc:min-[1200px]:text-[0.8em]">{t('footer.aviso')}</span>
         <span className="order-2 flex items-center whitespace-nowrap text-[#1259c4] pc:flex-wrap pc:gap-x-1.5 pc:min-[1200px]:flex-nowrap pc:min-[1200px]:items-start">
           {`©${new Date().getFullYear()}`}
-          <span className="ml-1.5 pc:ml-0 pc:whitespace-normal">{t('footer.rights')}</span></span><span className="order-1 flex items-center gap-1.5 whitespace-nowrap"><strong className="text-black">By</strong><a href="https://iamjosepunto.dev" target="_blank" rel="noopener noreferrer" className="font-bold text-logo underline underline-offset-2 transition-colors hover:text-accent">IamJosePunto.dev</a>
+          <span className="ml-1.5 pc:ml-0 pc:whitespace-normal">{t('footer.rights')}</span></span><span className="order-1 flex items-center gap-1.5 whitespace-nowrap font-bold text-logo">By<a href="https://iamjosepunto.dev" target="_blank" rel="noopener noreferrer" className="underline decoration-accent decoration-2 underline-offset-3 transition-colors hover:text-accent">IamJosePunto.dev</a>
         </span>
       </footer>
     </div>
